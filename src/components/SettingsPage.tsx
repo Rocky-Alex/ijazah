@@ -368,6 +368,16 @@ export function SettingsPage() {
           </a>
 
           <a
+            href="https://github.com/Rocky-Alex/ijazah/releases/download/v1.0.0/Ijazah-iOS-v1.ipa"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            Download iPhone App (.ipa v1)
+          </a>
+
+          <a
             href="/setup/Ijazah-Setup-v1.exe"
             download="Ijazah-Setup-v1.exe"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition"
