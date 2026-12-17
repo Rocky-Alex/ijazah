@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import type { DikrItemRow } from "@/db/schema";
 import { FATIHA_SUB_ITEMS, MAIN_DIKR_ITEMS } from "./dikr-data";
@@ -9,7 +10,9 @@ import type {
   RegisterDayRow,
 } from "./report-builder";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "ijazah-data")
+  : path.join(process.cwd(), ".data");
 const STORE_PATH = path.join(DATA_DIR, "ijazah-store.json");
 
 export interface FileDailyLogEntry {
