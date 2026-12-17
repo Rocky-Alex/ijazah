@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { asc } from "drizzle-orm";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { dikrItems } from "@/db/schema";
@@ -6,6 +6,7 @@ import { ensureSeeded } from "@/db/seed";
 import { getStaticItems } from "@/lib/server-file-store";
 
 export async function GET() {
+  await connection();
   if (!isDatabaseConfigured()) {
     return NextResponse.json(getStaticItems());
   }
