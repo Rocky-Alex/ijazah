@@ -358,6 +358,16 @@ export function SettingsPage() {
           </button>
 
           <a
+            href="https://github.com/Rocky-Alex/ijazah/releases/download/v1.0.0/Ijazah-Android-v1.apk"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition"
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            Download Android App (.apk v1)
+          </a>
+
+          <a
             href="/setup/Ijazah-Setup-v1.exe"
             download="Ijazah-Setup-v1.exe"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition"
