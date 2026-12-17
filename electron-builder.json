@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.ijazah.app",
+  "productName": "Ijazah",
+  "directories": {
+    "output": "public/setup"
+  },
+  "files": [
+    "electron/**/*",
+    "public/icons/**/*",
+    "package.json"
+  ],
+  "win": {
+    "icon": "public/icons/icon 256xp.ico",
+    "target": [
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "artifactName": "Ijazah-Desktop-v1.exe"
+  },
+  "mac": {
+    "target": ["dmg"],
+    "artifactName": "Ijazah-Desktop-v1.dmg"
+  },
+  "linux": {
+    "target": ["AppImage"],
+    "artifactName": "Ijazah-Desktop-v1.AppImage"
+  }
+}

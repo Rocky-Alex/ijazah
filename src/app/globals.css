@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf8f3;
+  --foreground: #14221d;
+  --card: #ffffff;
+  --card-border: #e5e0d4;
+  --emerald-deep: #064e3b;
+  --emerald-accent: #047857;
+  --gold-accent: #c59b27;
+}
+
+.dark {
+  --background: #071410;
+  --foreground: #ecfdf5;
+  --card: #0c211a;
+  --card-border: #183a2f;
+  --emerald-deep: #10b981;
+  --emerald-accent: #34d399;
+  --gold-accent: #e5c158;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-sans-ui), system-ui, sans-serif;
+  --font-malayalam: var(--font-noto-malayalam), sans-serif;
+  --font-arabic: var(--font-amiri), serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+.font-ml {
+  font-family: var(--font-noto-malayalam), var(--font-sans-ui), sans-serif;
+  line-height: 1.75;
+}
+
+.font-ar {
+  font-family: var(--font-amiri), serif;
+  line-height: 1.9;
+}
+
+/* Subtle Islamic geometric pattern overlay */
+.islamic-pattern {
+  background-image: radial-gradient(circle at 1px 1px, rgba(6, 78, 59, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.dark .islamic-pattern {
+  background-image: radial-gradient(circle at 1px 1px, rgba(16, 185, 129, 0.08) 1px, transparent 0);
+  background-size: 24px 24px;
 }

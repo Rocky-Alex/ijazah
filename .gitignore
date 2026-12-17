@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local server file store
+/.data/
+
+# Electron unpacked build artifacts
+/public/setup/win-unpacked/
+/public/setup/*.exe
