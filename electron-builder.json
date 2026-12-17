@@ -10,12 +10,6 @@
     "public/icons/**/*",
     "package.json"
   ],
-  "extraResources": [
-    {
-      "from": ".next/standalone",
-      "to": "standalone"
-    }
-  ],
   "win": {
     "icon": "public/icons/icon 256xp.ico",
     "target": [
