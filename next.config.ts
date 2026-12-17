@@ -16,6 +16,7 @@ function getLocalDevOrigins(): string[] {
 }
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   allowedDevOrigins: getLocalDevOrigins(),
   cacheComponents: true,
   partialPrefetching: true,

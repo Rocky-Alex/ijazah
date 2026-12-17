@@ -1,27 +1,52 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const http = require("http");
+const net = require("net");
+const { spawn } = require("child_process");
 
-const CONFIG_PATH = path.join(app.getPath("userData"), "ijazah-desktop-config.json");
+let mainWindow = null;
+let serverProc = null;
 
-function readConfig() {
+function parseEnvFile(filePath) {
+  const result = {};
   try {
-    if (fs.existsSync(CONFIG_PATH)) {
-      return JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+    if (!fs.existsSync(filePath)) return result;
+    const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eqIdx = trimmed.indexOf("=");
+      if (eqIdx === -1) continue;
+      const key = trimmed.slice(0, eqIdx).trim();
+      let val = trimmed.slice(eqIdx + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      if (key) result[key] = val;
     }
   } catch {
     // ignore
   }
-  return { serverUrl: process.env.IJAZAH_APP_URL || "http://localhost:3000" };
+  return result;
 }
 
-function writeConfig(cfg) {
-  try {
-    fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2), "utf8");
-  } catch {
-    // ignore
+function loadAppEnv() {
+  const exeDir = path.dirname(app.getPath("exe"));
+  const candidates = [
+    path.join(app.getPath("userData"), ".env"),
+    path.join(exeDir, ".env"),
+    path.join(exeDir, "..", "..", ".env"),
+    path.join(__dirname, "..", ".env"),
+  ];
+  let merged = {};
+  for (const p of candidates) {
+    merged = { ...merged, ...parseEnvFile(p) };
   }
+  return merged;
 }
 
 function isUrlReachable(urlStr) {
@@ -31,7 +56,7 @@ function isUrlReachable(urlStr) {
         res.resume();
         resolve(res.statusCode >= 200 && res.statusCode < 500);
       });
-      req.setTimeout(1500, () => {
+      req.setTimeout(1200, () => {
         req.destroy();
         resolve(false);
       });
@@ -42,41 +67,74 @@ function isUrlReachable(urlStr) {
   });
 }
 
-function getFallbackHtml(currentUrl) {
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>Ijazah Desktop v1</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #faf8f3; color: #14221d; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-    .card { width: 420px; background: #fff; border: 1px solid #e5e0d4; border-radius: 20px; padding: 28px; box-shadow: 0 12px 32px rgba(6,78,59,0.1); text-align: center; }
-    h1 { color: #064e3b; margin: 0 0 8px; font-size: 22px; }
-    p { font-size: 13px; color: #475569; line-height: 1.5; }
-    input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; margin: 12px 0; }
-    button { width: 100%; padding: 11px; border: none; border-radius: 10px; background: #064e3b; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
-    button:hover { background: #047857; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Ijazah Desktop (v1)</h1>
-    <p>Start the Ijazah server (<code>npm run dev</code>) or enter your live Ijazah website URL below:</p>
-    <input id="url" type="url" value="${currentUrl}" placeholder="https://your-ijazah-url.com" />
-    <button onclick="connect()">Connect &amp; Open Ijazah</button>
-    <script>
-      const { ipcRenderer } = require("electron");
-      function connect() {
-        const val = document.getElementById("url").value.trim();
-        if (val) ipcRenderer.send("set-server-url", val);
-      }
-    </script>
-  </div>
-</body>
-</html>`;
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.listen(0, "127.0.0.1", () => {
+      const addr = srv.address();
+      const port = typeof addr === "object" && addr ? addr.port : 3131;
+      srv.close(() => resolve(port));
+    });
+    srv.on("error", reject);
+  });
 }
 
-let mainWindow = null;
+async function waitForServer(urlStr, timeoutMs = 20000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (await isUrlReachable(urlStr)) return true;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return false;
+}
+
+function findStandaloneDir() {
+  const packagedPath = path.join(process.resourcesPath, "standalone");
+  if (fs.existsSync(path.join(packagedPath, "server.js"))) {
+    return packagedPath;
+  }
+  const devPath = path.join(__dirname, "..", ".next", "standalone");
+  if (fs.existsSync(path.join(devPath, "server.js"))) {
+    return devPath;
+  }
+  return null;
+}
+
+async function startLocalServerIfNeeded() {
+  if (process.env.IJAZAH_APP_URL) {
+    return process.env.IJAZAH_APP_URL;
+  }
+
+  if (await isUrlReachable("http://127.0.0.1:3000")) {
+    return "http://127.0.0.1:3000";
+  }
+
+  const standaloneDir = findStandaloneDir();
+  if (!standaloneDir) {
+    return null;
+  }
+
+  const port = await getFreePort();
+  const envVars = loadAppEnv();
+
+  serverProc = spawn(process.execPath, [path.join(standaloneDir, "server.js")], {
+    cwd: standaloneDir,
+    env: {
+      ...process.env,
+      ...envVars,
+      ELECTRON_RUN_AS_NODE: "1",
+      PORT: String(port),
+      HOSTNAME: "127.0.0.1",
+      NODE_ENV: "production",
+    },
+    stdio: "ignore",
+    windowsHide: true,
+  });
+
+  const url = `http://127.0.0.1:${port}`;
+  const ready = await waitForServer(url);
+  return ready ? url : null;
+}
 
 async function createWindow() {
   const iconPath = path.join(__dirname, "..", "public", "icons", "icon 256xp.ico");
@@ -89,31 +147,35 @@ async function createWindow() {
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     autoHideMenuBar: true,
     webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false,
+      nodeIntegration: false,
+      contextIsolation: true,
     },
   });
 
-  const cfg = readConfig();
-  const targetUrl = cfg.serverUrl || "http://localhost:3000";
-
-  if (targetUrl.startsWith("https://") || (await isUrlReachable(targetUrl))) {
+  const targetUrl = await startLocalServerIfNeeded();
+  if (targetUrl) {
     mainWindow.loadURL(targetUrl);
   } else {
     mainWindow.loadURL(
-      "data:text/html;charset=utf-8," + encodeURIComponent(getFallbackHtml(targetUrl))
+      "data:text/html;charset=utf-8," +
+        encodeURIComponent(
+          "<h2 style='font-family:sans-serif;padding:40px;color:#064e3b'>Ijazah server could not start. Please run npm run build first.</h2>"
+        )
     );
   }
 }
 
-ipcMain.on("set-server-url", (_event, newUrl) => {
-  writeConfig({ serverUrl: newUrl });
-  if (mainWindow) {
-    mainWindow.loadURL(newUrl);
+app.whenReady().then(createWindow);
+
+app.on("before-quit", () => {
+  if (serverProc && !serverProc.killed) {
+    try {
+      serverProc.kill();
+    } catch {
+      // ignore
+    }
   }
 });
-
-app.whenReady().then(createWindow);
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
