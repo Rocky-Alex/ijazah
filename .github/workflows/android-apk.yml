@@ -33,17 +33,19 @@ jobs:
           mkdir -p android/app/src/main/assets/public
           cp mobile-web/index.html android/app/src/main/assets/public/index.html
           echo '[]' > android/app/src/main/assets/capacitor.plugins.json
-          cat << 'EOF' > android/app/src/main/assets/capacitor.config.json
-          {
-            "appId": "com.ijazah.app",
-            "appName": "Ijazah",
-            "webDir": "mobile-web",
-            "server": {
-              "url": "https://ijazah-eight.vercel.app/",
-              "cleartext": true
-            }
-          }
-          EOF
+          node -e '
+            const fs = require("fs");
+            fs.writeFileSync("android/app/src/main/assets/capacitor.config.json", JSON.stringify({
+              appId: "com.ijazah.app",
+              appName: "Ijazah",
+              webDir: "mobile-web",
+              server: {
+                url: "https://ijazah-eight.vercel.app/",
+                cleartext: true
+              }
+            }, null, 2));
+          '
+          cat android/app/src/main/assets/capacitor.config.json
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
