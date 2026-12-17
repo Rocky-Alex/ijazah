@@ -13,11 +13,19 @@
     "icon": "public/icons/icon 256xp.ico",
     "target": [
       {
-        "target": "portable",
+        "target": "nsis",
         "arch": ["x64"]
       }
     ],
-    "artifactName": "Ijazah-Desktop-v1.exe"
+    "artifactName": "Ijazah-Setup-v1.exe"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": true,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Ijazah"
   },
   "mac": {
     "target": ["dmg"],

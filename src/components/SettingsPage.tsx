@@ -358,12 +358,12 @@ export function SettingsPage() {
           </button>
 
           <a
-            href="/setup/Ijazah-Desktop-v1.exe"
-            download="Ijazah-Desktop-v1.exe"
+            href="/setup/Ijazah-Setup-v1.exe"
+            download="Ijazah-Setup-v1.exe"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition"
           >
             <Monitor className="w-3.5 h-3.5" />
-            Download Windows App (.exe v1)
+            Download Windows Installer (.exe v1)
           </a>
 
           <a
