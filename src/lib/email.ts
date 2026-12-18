@@ -380,7 +380,10 @@ export async function sendEmailOtp(otp: string): Promise<{
             ${otp}
           </div>
           <div style="margin-top:14px;">
-            <a href="${APP_BASE_URL}/settings?otp=${otp}" style="display:inline-block;padding:10px 22px;background:#064e3b;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;border-radius:10px;border:1px solid #d4af37;">
+            <a href="${APP_BASE_URL}/copy-otp?code=${otp}" style="display:inline-block;margin:4px;padding:10px 18px;background:#ffffff;color:#064e3b;text-decoration:none;font-size:13px;font-weight:700;border-radius:10px;border:1.5px solid #064e3b;">
+              Copy OTP
+            </a>
+            <a href="${APP_BASE_URL}/settings?otp=${otp}" style="display:inline-block;margin:4px;padding:10px 20px;background:#064e3b;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;border-radius:10px;border:1.5px solid #d4af37;">
               Verify &amp; Unlock in Ijazah &rarr;
             </a>
           </div>
