@@ -17,7 +17,7 @@
         "arch": ["x64"]
       }
     ],
-    "artifactName": "Ijazah-Setup-v1.exe"
+    "artifactName": "Ijazah-Setup-v2.exe"
   },
   "nsis": {
     "oneClick": false,
@@ -29,10 +29,10 @@
   },
   "mac": {
     "target": ["dmg"],
-    "artifactName": "Ijazah-Desktop-v1.dmg"
+    "artifactName": "Ijazah-Desktop-v2.dmg"
   },
   "linux": {
     "target": ["AppImage"],
-    "artifactName": "Ijazah-Desktop-v1.AppImage"
+    "artifactName": "Ijazah-Desktop-v2.AppImage"
   }
 }

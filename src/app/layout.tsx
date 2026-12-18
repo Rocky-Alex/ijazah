@@ -25,7 +25,7 @@ const amiri = Amiri({
 });
 
 export const metadata: Metadata = {
-  title: "Ijazah — Daily Dikr & Fatiha Logbook",
+  title: "Ijazah — Daily Dikr & Salawat Logbook",
   description:
     "Personal daily Islamic Dikr, Fatiha, Salawat, and Surah tracker with monthly register and analytics.",
   manifest: "/manifest.json",

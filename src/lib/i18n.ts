@@ -88,8 +88,8 @@ export interface UiTranslations {
 }
 
 const en: UiTranslations = {
-  appName: "Ijazah",
-  tagline: "Daily Dikr, Fatiha & Salawat Logbook",
+  appName: "IJAZAH",
+  tagline: "Daily Dikr & Salawat Logbook",
   navDaily: "Daily",
   navRegister: "Register",
   navAnalytics: "Analytics",

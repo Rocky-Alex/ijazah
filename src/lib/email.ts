@@ -78,7 +78,7 @@ function wrapBrandedEmail(
     <tr>
       <td style="padding:16px 26px;background:#faf8f3;border-top:1px solid #e5e0d4;text-align:center;">
         <div style="font-size:11px;color:#64748b;">
-          <strong style="color:#064e3b;">Ijazah</strong> &bull; Personal Dikr, Fatiha &amp; Salawat Logbook
+          <strong style="color:#064e3b;">Ijazah</strong> &bull; Personal Dikr &amp; Salawat Logbook
         </div>
         <div style="margin-top:6px;">
           <a href="${APP_BASE_URL}/settings" style="font-size:11px;color:#047857;text-decoration:none;font-weight:600;">Open Ijazah Settings &rarr;</a>

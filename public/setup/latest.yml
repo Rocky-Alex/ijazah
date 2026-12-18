@@ -1,8 +1,8 @@
-version: 1.0.0
+version: 2.0.0
 files:
-  - url: Ijazah-Setup-v1.exe
-    sha512: DppZ1FXXVWVKjsfSchrAa4p3orwTExRIF9fwj1Tqw7snGl4VaWRqWLxQXkBj29+Z4hW/Ia0PJZx4EV0r+o/V4Q==
-    size: 203366434
-path: Ijazah-Setup-v1.exe
-sha512: DppZ1FXXVWVKjsfSchrAa4p3orwTExRIF9fwj1Tqw7snGl4VaWRqWLxQXkBj29+Z4hW/Ia0PJZx4EV0r+o/V4Q==
-releaseDate: '2026-12-17T21:44:18.355Z'
+  - url: Ijazah-Setup-v2.exe
+    sha512: Ki5nuauhJP3QLcQYBwjUtuHMvUNaFTW1GFR0fnYC0iHNJKv6B+cfR5ZeAh6iZQLO1w7VuzgfFJBVcJ0v91nF1A==
+    size: 212024986
+path: Ijazah-Setup-v2.exe
+sha512: Ki5nuauhJP3QLcQYBwjUtuHMvUNaFTW1GFR0fnYC0iHNJKv6B+cfR5ZeAh6iZQLO1w7VuzgfFJBVcJ0v91nF1A==
+releaseDate: '2026-12-18T20:29:12.162Z'

@@ -60,18 +60,18 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Ijazah-Android-v1.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Ijazah-Android-v2.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Ijazah-Android-v1
-          path: Ijazah-Android-v1.apk
+          name: Ijazah-Android-v2
+          path: Ijazah-Android-v2.apk
 
-      - name: Attach APK to GitHub Release v1.0.0
+      - name: Attach APK to GitHub Release v2.0.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          files: Ijazah-Android-v1.apk
+          tag_name: v2.0.0
+          files: Ijazah-Android-v2.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

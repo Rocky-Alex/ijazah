@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -e
 
-APP_URL="${IJAZAH_URL:-http://localhost:3000}"
-echo "Ijazah v1 (1.0.0) - Desktop Launcher"
+APP_URL="${IJAZAH_URL:-https://ijazahth.vercel.app/}"
+echo "Ijazah v2 (2.0.0) - Desktop Launcher"
 echo "Opening $APP_URL..."
 
 if command -v google-chrome >/dev/null 2>&1; then

@@ -1,12 +1,12 @@
 @echo off
-title Ijazah v1 — Desktop Setup
+title Ijazah v2 — Desktop Setup
 setlocal
 
-set "APP_URL=http://localhost:3000"
+set "APP_URL=https://ijazahth.vercel.app/"
 set "SHORTCUT=%USERPROFILE%\Desktop\Ijazah.lnk"
 
 echo ============================================
-echo   Ijazah v1 (1.0.0) - Windows Desktop Setup
+echo   Ijazah v2 (2.0.0) - Windows Desktop Setup
 echo ============================================
 echo.
 
