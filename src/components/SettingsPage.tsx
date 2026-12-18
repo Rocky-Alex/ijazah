@@ -53,6 +53,7 @@ export function SettingsPage() {
   const [otpSent, setOtpSent] = useState(false);
   const [otpInput, setOtpInput] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);
+  const [otpRemainingSec, setOtpRemainingSec] = useState(0);
 
   const [reportMonth, setReportMonth] = useState("");
 
@@ -169,9 +170,18 @@ export function SettingsPage() {
         if (!configured) {
           setEmailOtpUnlocked(true);
         } else {
-          const unlocked =
-            sessionStorage.getItem("ijazah-email-otp-unlocked") === "1";
-          setEmailOtpUnlocked(unlocked);
+          const expiresAt = Number(
+            sessionStorage.getItem("ijazah-email-otp-expires-at") || "0"
+          );
+          const rem = Math.ceil((expiresAt - Date.now()) / 1000);
+          if (rem > 0) {
+            setEmailOtpUnlocked(true);
+            setOtpRemainingSec(rem);
+          } else {
+            sessionStorage.removeItem("ijazah-email-otp-expires-at");
+            setEmailOtpUnlocked(false);
+            setOtpRemainingSec(0);
+          }
         }
       }
       setEmailLogs(json.emailLogs || []);
@@ -190,6 +200,27 @@ export function SettingsPage() {
       setOtpSent(true);
     }
   }, [loadSettings, checkForUpdates]);
+
+  // Auto-lock Email Report Configuration after 45 seconds
+  useEffect(() => {
+    if (!isEmailConfigured || !emailOtpUnlocked) return;
+
+    const timer = setInterval(() => {
+      const expiresAt = Number(
+        sessionStorage.getItem("ijazah-email-otp-expires-at") || "0"
+      );
+      const rem = Math.ceil((expiresAt - Date.now()) / 1000);
+      if (rem <= 0) {
+        sessionStorage.removeItem("ijazah-email-otp-expires-at");
+        setEmailOtpUnlocked(false);
+        setOtpRemainingSec(0);
+      } else {
+        setOtpRemainingSec(rem);
+      }
+    }, 500);
+
+    return () => clearInterval(timer);
+  }, [isEmailConfigured, emailOtpUnlocked]);
 
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
@@ -605,13 +636,18 @@ export function SettingsPage() {
                       text: json.error || "Invalid OTP code.",
                     });
                   } else {
-                    sessionStorage.setItem("ijazah-email-otp-unlocked", "1");
+                    const expiresAt = Date.now() + 45000;
+                    sessionStorage.setItem(
+                      "ijazah-email-otp-expires-at",
+                      String(expiresAt)
+                    );
+                    setOtpRemainingSec(45);
                     setEmailOtpUnlocked(true);
                     setOtpInput("");
                     setOtpSent(false);
                     setStatusMsg({
                       type: "ok",
-                      text: "Email Report Configuration unlocked.",
+                      text: "Email Report Configuration unlocked for 45 seconds.",
                     });
                   }
                 } finally {
@@ -650,17 +686,23 @@ export function SettingsPage() {
               <span>{t.emailSettings}</span>
             </div>
             {isEmailConfigured && (
-              <button
-                type="button"
-                onClick={() => {
-                  sessionStorage.removeItem("ijazah-email-otp-unlocked");
-                  setEmailOtpUnlocked(false);
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--card-border)] text-xs font-semibold text-slate-600 dark:text-emerald-200 hover:bg-slate-100 dark:hover:bg-emerald-950"
-              >
-                <Lock className="w-3 h-3" />
-                Lock
-              </button>
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 text-[11px] font-semibold tabular-nums">
+                  Auto-locks in {otpRemainingSec}s
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sessionStorage.removeItem("ijazah-email-otp-expires-at");
+                    setEmailOtpUnlocked(false);
+                    setOtpRemainingSec(0);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--card-border)] text-xs font-semibold text-slate-600 dark:text-emerald-200 hover:bg-slate-100 dark:hover:bg-emerald-950"
+                >
+                  <Lock className="w-3 h-3" />
+                  Lock
+                </button>
+              </div>
             )}
           </div>
 
