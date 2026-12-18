@@ -5,6 +5,15 @@ import { appSettings, emailReportLogs } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import { encryptSecret, hashPin } from "@/lib/crypto";
 import { getFileSettings, updateFileSettings } from "@/lib/server-file-store";
+import { sendEmailOtp } from "@/lib/email";
+
+function maskEmail(email: string): string {
+  const first = email.split(",")[0]?.trim() || "";
+  const [local, domain] = first.split("@");
+  if (!local || !domain) return "";
+  const visible = local.slice(0, 2);
+  return `${visible}***@${domain}`;
+}
 
 export async function GET() {
   if (!isDatabaseConfigured()) {
@@ -39,12 +48,23 @@ export async function GET() {
       .orderBy(desc(emailReportLogs.sentAt))
       .limit(20);
 
+    const isEmailConfigured = Boolean(
+      settings?.recipientEmail &&
+        ((settings.emailProvider === "resend" && process.env.RESEND_API_KEY) ||
+          (settings.emailProvider === "smtp" &&
+            settings.smtpHost &&
+            settings.smtpUser &&
+            settings.smtpPassEncrypted))
+    );
+
     return NextResponse.json({
       settings: settings
         ? {
             id: settings.id,
             uiLanguage: settings.uiLanguage,
             hasPin: Boolean(settings.pinHash),
+            isEmailConfigured,
+            maskedRecipientEmail: maskEmail(settings.recipientEmail),
             recipientEmail: settings.recipientEmail,
             ccEmails: settings.ccEmails ?? "",
             emailProvider: settings.emailProvider,
@@ -209,6 +229,69 @@ export async function POST(request: NextRequest) {
       const valid = hashPin(String(body.pin ?? "")) === settings.pinHash;
       return NextResponse.json({ valid });
     }
+
+    if (body.action === "request_email_otp") {
+      const db = getDb();
+      const [settings] = await db.select().from(appSettings).limit(1);
+      if (!settings?.recipientEmail) {
+        return NextResponse.json(
+          { ok: false, error: "Recipient email is not configured." },
+          { status: 400 }
+        );
+      }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      await db
+        .update(appSettings)
+        .set({
+          emailOtpHash: hashPin(otp),
+          emailOtpExpiresAt: expiresAt,
+        })
+        .where(eq(appSettings.id, settings.id));
+
+      const sent = await sendEmailOtp(otp);
+      if (!sent.ok) {
+        return NextResponse.json(
+          { ok: false, error: sent.error || "Failed to send OTP." },
+          { status: 400 }
+        );
+      }
+      return NextResponse.json({
+        ok: true,
+        sentToMasked: maskEmail(settings.recipientEmail),
+      });
+    }
+
+    if (body.action === "verify_email_otp") {
+      const db = getDb();
+      const [settings] = await db.select().from(appSettings).limit(1);
+      if (!settings?.emailOtpHash || !settings?.emailOtpExpiresAt) {
+        return NextResponse.json(
+          { valid: false, error: "No active OTP. Please request a new one." },
+          { status: 400 }
+        );
+      }
+      if (new Date() > new Date(settings.emailOtpExpiresAt)) {
+        return NextResponse.json(
+          { valid: false, error: "OTP expired. Please request a new one." },
+          { status: 400 }
+        );
+      }
+      const valid = hashPin(String(body.otp ?? "").trim()) === settings.emailOtpHash;
+      if (!valid) {
+        return NextResponse.json(
+          { valid: false, error: "Invalid OTP code." },
+          { status: 400 }
+        );
+      }
+      await db
+        .update(appSettings)
+        .set({ emailOtpHash: null, emailOtpExpiresAt: null })
+        .where(eq(appSettings.id, settings.id));
+
+      return NextResponse.json({ valid: true });
+    }
+
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (err) {
     console.error("POST /api/settings error:", err);

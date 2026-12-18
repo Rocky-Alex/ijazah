@@ -225,3 +225,82 @@ export async function sendMonthlyReportEmail(options: {
     return { ok: false, error: message };
   }
 }
+
+export async function sendEmailOtp(otp: string): Promise<{
+  ok: boolean;
+  error?: string;
+}> {
+  const db = getDb();
+  const [settings] = await db.select().from(appSettings).limit(1);
+
+  const toRaw = (settings?.recipientEmail ?? "").trim();
+  if (!toRaw) {
+    return { ok: false, error: "Recipient email is not configured." };
+  }
+
+  const toList = toRaw
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+
+  const provider = settings?.emailProvider ?? "resend";
+  const fromAddress =
+    process.env.EMAIL_FROM ||
+    (settings?.smtpUser
+      ? `Ijazah <${settings.smtpUser}>`
+      : "Ijazah <onboarding@resend.dev>");
+
+  const subject = "Ijazah — Your Email Configuration OTP";
+  const html = `<div style="font-family:system-ui,sans-serif;padding:24px;max-width:480px;margin:0 auto;border:1px solid #d1fae5;border-radius:14px;background:#ffffff;">
+    <h2 style="color:#064e3b;margin-top:0;">Ijazah Security Verification</h2>
+    <p style="color:#334155;font-size:14px;">Use the following 6-digit OTP to view or edit your Email Report Configuration:</p>
+    <div style="margin:20px 0;padding:16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#064e3b;">
+      ${otp}
+    </div>
+    <p style="color:#64748b;font-size:12px;margin-bottom:0;">This code expires in 10 minutes.</p>
+  </div>`;
+
+  try {
+    if (provider === "resend") {
+      const apiKey = process.env.RESEND_API_KEY;
+      if (!apiKey) {
+        throw new Error("RESEND_API_KEY environment variable is not set.");
+      }
+      const resend = new Resend(apiKey);
+      const { error } = await resend.emails.send({
+        from: fromAddress,
+        to: toList,
+        subject,
+        html,
+      });
+      if (error) throw new Error(error.message);
+    } else {
+      if (!settings?.smtpHost || !settings?.smtpUser) {
+        throw new Error("SMTP host and user are not configured.");
+      }
+      const pass = decryptSecret(settings.smtpPassEncrypted);
+      if (!pass) {
+        throw new Error("SMTP password is not saved in database.");
+      }
+      const transporter = nodemailer.createTransport({
+        host: settings.smtpHost,
+        port: settings.smtpPort ?? 587,
+        secure: (settings.smtpPort ?? 587) === 465,
+        auth: {
+          user: settings.smtpUser,
+          pass,
+        },
+      });
+      await transporter.sendMail({
+        from: fromAddress,
+        to: toList.join(", "),
+        subject,
+        html,
+      });
+    }
+    return { ok: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to send OTP.";
+    return { ok: false, error: message };
+  }
+}

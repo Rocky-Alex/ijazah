@@ -62,6 +62,8 @@ export const appSettings = pgTable("app_settings", {
   smtpPassEncrypted: text("smtp_pass_encrypted"),
   autoSendMonthly: boolean("auto_send_monthly").default(false).notNull(),
   autoSendDay: integer("auto_send_day").default(1).notNull(),
+  emailOtpHash: text("email_otp_hash"),
+  emailOtpExpiresAt: timestamp("email_otp_expires_at"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

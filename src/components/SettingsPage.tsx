@@ -46,6 +46,14 @@ export function SettingsPage() {
   const [hasPin, setHasPin] = useState(false);
   const [newPin, setNewPin] = useState("");
 
+  // Email OTP security lock for viewing/editing Email Report Configuration
+  const [isEmailConfigured, setIsEmailConfigured] = useState(false);
+  const [maskedRecipientEmail, setMaskedRecipientEmail] = useState("");
+  const [emailOtpUnlocked, setEmailOtpUnlocked] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpInput, setOtpInput] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
+
   const [reportMonth, setReportMonth] = useState("");
 
   useEffect(() => {
@@ -155,6 +163,16 @@ export function SettingsPage() {
         setAutoSendMonthly(Boolean(s.autoSendMonthly));
         setAutoSendDay(String(s.autoSendDay || 1));
         setHasPin(Boolean(s.hasPin));
+        const configured = Boolean(s.isEmailConfigured);
+        setIsEmailConfigured(configured);
+        setMaskedRecipientEmail(s.maskedRecipientEmail || "");
+        if (!configured) {
+          setEmailOtpUnlocked(true);
+        } else {
+          const unlocked =
+            sessionStorage.getItem("ijazah-email-otp-unlocked") === "1";
+          setEmailOtpUnlocked(unlocked);
+        }
       }
       setEmailLogs(json.emailLogs || []);
     } catch {
@@ -205,6 +223,25 @@ export function SettingsPage() {
     setBusy(true);
     setStatusMsg(null);
     try {
+      // Auto-save any changed fields first (without overwriting saved SMTP password if input is blank)
+      await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          uiLanguage: language,
+          recipientEmail,
+          ccEmails,
+          emailProvider,
+          smtpHost,
+          smtpPort: Number(smtpPort) || 587,
+          smtpUser,
+          ...(smtpPassword ? { smtpPassword } : {}),
+          autoSendMonthly,
+          autoSendDay: Number(autoSendDay) || 1,
+        }),
+      });
+      if (smtpPassword) setSmtpPassword("");
+
       const res = await fetch("/api/email/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -483,15 +520,143 @@ export function SettingsPage() {
         </div>
       </section>
 
-      {/* Email Report Configuration */}
-      <form
-        onSubmit={handleSaveSettings}
-        className="rounded-2xl border border-[var(--card-border)] bg-white dark:bg-[#0c211a] p-5 shadow-sm space-y-4"
-      >
-        <div className="flex items-center gap-2 font-bold text-sm text-emerald-950 dark:text-emerald-50">
-          <Mail className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-          <span>{t.emailSettings}</span>
-        </div>
+      {/* Email Report Configuration (Protected by Email OTP once configured) */}
+      {isEmailConfigured && !emailOtpUnlocked ? (
+        <section className="rounded-2xl border border-[var(--card-border)] bg-white dark:bg-[#0c211a] p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-sm text-emerald-950 dark:text-emerald-50">
+              <Lock className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+              <span>{t.emailSettings}</span>
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 text-xs font-semibold">
+              Protected by Email OTP
+            </span>
+          </div>
+
+          <p className="text-xs text-slate-600 dark:text-emerald-200/80">
+            Verify with a 6-digit OTP sent to{" "}
+            <strong className="font-mono">
+              {maskedRecipientEmail || "your configured email"}
+            </strong>{" "}
+            to view or edit Email Report Configuration.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={otpBusy}
+              onClick={async () => {
+                setOtpBusy(true);
+                setStatusMsg(null);
+                try {
+                  const res = await fetch("/api/settings", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "request_email_otp" }),
+                  });
+                  const json = await res.json();
+                  if (!res.ok || !json.ok) {
+                    setStatusMsg({
+                      type: "err",
+                      text: json.error || "Failed to send OTP.",
+                    });
+                  } else {
+                    setOtpSent(true);
+                    setStatusMsg({
+                      type: "ok",
+                      text: `6-digit OTP sent to ${json.sentToMasked || maskedRecipientEmail}.`,
+                    });
+                  }
+                } finally {
+                  setOtpBusy(false);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold transition"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              {otpSent ? "Resend OTP" : "Send OTP to Email"}
+            </button>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!otpInput.trim()) return;
+                setOtpBusy(true);
+                setStatusMsg(null);
+                try {
+                  const res = await fetch("/api/settings", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "verify_email_otp",
+                      otp: otpInput.trim(),
+                    }),
+                  });
+                  const json = await res.json();
+                  if (!res.ok || !json.valid) {
+                    setStatusMsg({
+                      type: "err",
+                      text: json.error || "Invalid OTP code.",
+                    });
+                  } else {
+                    sessionStorage.setItem("ijazah-email-otp-unlocked", "1");
+                    setEmailOtpUnlocked(true);
+                    setOtpInput("");
+                    setOtpSent(false);
+                    setStatusMsg({
+                      type: "ok",
+                      text: "Email Report Configuration unlocked.",
+                    });
+                  }
+                } finally {
+                  setOtpBusy(false);
+                }
+              }}
+              className="flex items-center gap-2"
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={otpInput}
+                onChange={(e) => setOtpInput(e.target.value)}
+                placeholder="6-digit OTP"
+                className="w-32 px-3 py-2 rounded-xl border border-[var(--card-border)] bg-[#faf8f3] dark:bg-[#071410] text-sm font-mono tracking-widest text-center"
+              />
+              <button
+                type="submit"
+                disabled={otpBusy}
+                className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition"
+              >
+                Verify &amp; Unlock
+              </button>
+            </form>
+          </div>
+        </section>
+      ) : (
+        <form
+          onSubmit={handleSaveSettings}
+          className="rounded-2xl border border-[var(--card-border)] bg-white dark:bg-[#0c211a] p-5 shadow-sm space-y-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-sm text-emerald-950 dark:text-emerald-50">
+              <Mail className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+              <span>{t.emailSettings}</span>
+            </div>
+            {isEmailConfigured && (
+              <button
+                type="button"
+                onClick={() => {
+                  sessionStorage.removeItem("ijazah-email-otp-unlocked");
+                  setEmailOtpUnlocked(false);
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--card-border)] text-xs font-semibold text-slate-600 dark:text-emerald-200 hover:bg-slate-100 dark:hover:bg-emerald-950"
+              >
+                <Lock className="w-3 h-3" />
+                Lock
+              </button>
+            )}
+          </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="space-y-1 text-xs font-semibold">
@@ -576,12 +741,23 @@ export function SettingsPage() {
               />
             </label>
             <label className="space-y-1 text-xs font-semibold">
-              <span>{t.smtpPassword}</span>
+              <span className="flex items-center justify-between gap-2">
+                <span>{t.smtpPassword}</span>
+                {hasSmtpPassword && (
+                  <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    Saved in DB ✓
+                  </span>
+                )}
+              </span>
               <input
                 type="password"
                 value={smtpPassword}
                 onChange={(e) => setSmtpPassword(e.target.value)}
-                placeholder={hasSmtpPassword ? "•••••••• (saved)" : "App password"}
+                placeholder={
+                  hasSmtpPassword
+                    ? "•••••••• (already saved — leave blank to keep)"
+                    : "App password"
+                }
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--card-border)] bg-[#faf8f3] dark:bg-[#071410] text-sm font-normal"
               />
             </label>
@@ -637,6 +813,7 @@ export function SettingsPage() {
           </div>
         </div>
       </form>
+      )}
 
       {/* Email History Log */}
       <section className="rounded-2xl border border-[var(--card-border)] bg-white dark:bg-[#0c211a] shadow-sm overflow-hidden">
