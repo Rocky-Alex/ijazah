@@ -1,86 +1,66 @@
-# Ijazah — Personal Daily Dikr, Fatiha, Salawat & Surah Logbook (v2.0.0)
+# Ijazah — Changelog & Documentation
 
-**Live Web App:** https://ijazahth.vercel.app/
+**Live Web App:** https://ijazahth.vercel.app/  
+**Repository:** https://github.com/Rocky-Alex/ijazah  
 
 ---
 
-## 1. Key Features
+## Changelog
 
-- **Single-User Personal Workspace:**
-  - Distraction-free daily tracking with optional **PIN Lock** in Settings.
-  - Persistent cloud storage in **Neon PostgreSQL** using `@neondatabase/serverless` and **Drizzle ORM**.
-- **Interface Languages (i18n) & Typography:**
-  - Switchable UI language: **English (Default)**, **Malayalam**, and **Arabic**.
-  - Exact Malayalam (`Noto Sans Malayalam`) and Arabic (`Amiri`, `dir="rtl"`) texts for all 21 Fatihas and items `#2`–`#21` remain **100% unaltered**.
-  - Calm Islamic geometric theme (deep emerald, warm cream, gold accents) with **Dark Mode** toggle.
+### Version 2 (`v2.0.0`) — Latest
+- **Live Domain Migration:** Updated all web, desktop, mobile, and email links from `ijazah-eight.vercel.app` to `https://ijazahth.vercel.app/`.
+- **Email OTP Security & 45-Second Auto-Lock:**
+  - Protected **Email Report Configuration** behind a 6-digit Email OTP verification flow.
+  - Added automatic **45-second countdown lock** (`Auto-locks in 45s`) after unlocking, plus a manual **Lock** button.
+- **Persistent SMTP Password:**
+  - Encrypted SMTP password stays saved in Neon PostgreSQL (`Saved in DB ✓`) so you never need to re-enter it when sending test or monthly emails.
+- **Branded Email Templates & Copy OTP:**
+  - Upgraded OTP, Test, and Monthly Report emails with the emerald/cream/gold **Ijazah** theme and embedded PNG logo (`cid:ijazah-logo`).
+  - Added a **Copy OTP** button (`/copy-otp`) and **Verify & Unlock in Ijazah →** button directly inside OTP emails.
+  - Fixed Monthly Report HTML table layout to display all `1–21` columns full-width without clipping.
+- **Email History Log Management:**
+  - Added per-row **Delete** and header **Clear All** buttons in **Email History Log**.
+- **Quran Khatam (`#19 ഖത്തം`) Enhancements:**
+  - Added a **Clear** button in Row 3 alongside **Khatam Complete**.
+  - Added **last-saved-wins** logic so clicking **Save Ayah** or **Save Page** records only the last saved entry in the Monthly Register.
+- **Version 2 Installers & Pipelines:**
+  - Built `Ijazah-Setup-v2.exe` (Windows NSIS installer for `C:\Program Files\Ijazah` with Start Menu & Desktop shortcuts).
+  - Updated GitHub Actions workflows to build `Ijazah-Android-v2.apk` and `Ijazah-iOS-v2.ipa` for Release `v2.0.0`.
+  - Updated Settings version badge to `v2 (2.0.0)`.
+
+---
+
+### Version 1 (`v1.0.0`) — Initial Release
 - **21-Fatiha "ഓതി" (Recited) Workflow (`#1 ഫാത്തിഹ`):**
-  - Displays all **21 sub-items (`1.1`–`1.21`)** with individual **"ഓതി"** buttons.
-  - Real-time progress (`1/21`–`20/21`) and automatic **`✓`** completion only when all `21/21` are recited.
-  - Includes a **Mark All 21 Recited (ഓതി)** quick-select button below item `1.21`.
-- **Daily Dikr, Salawat & Tasbih Counter (`#2`–`#21`):**
-  - Interactive **Tasbih Counter Modal** with haptic feedback, `+1` / `+10` / `+100` / `+1000` quick increments, manual total input (for `#18 സ്വലാത്ത്`), and instant database auto-save.
-  - `#5` (നാരിയത്ത് സ്വലാത്ത്) and `#6` (താജ് സ്വലാത്ത്) configured with target count `11`.
-  - `#13`–`#17` rendered in pure Arabic script.
-- **Quran Khatam Tracker (`#19 ഖത്തം`):**
-  - Two linked dropdowns for all **114 Surahs** and dynamic **Ayah numbers** (`Save Ayah`).
-  - **Page Number** tracking (`Save Page`) with automatic **next-day continuity**.
-  - **Last-saved-wins** logic (Ayah or Page) + **Clear** button.
-  - Explicit **Khatam Complete (`✓`)** button (saving Ayah or Page never auto-completes Khatam).
-- **Monthly Register Data Table (`/register`):**
-  - Traditional `1–31` × `1–21` monthly logbook grid with pinned sticky `Date` column.
-  - Second header row displaying each Dikr's name directly below columns `1`–`21`, with uniform column widths (`#18 സ്വലാത്ത്` wider for large totals).
-  - Interactive cell editing, column totals footer, collapsible legend, and **CSV / PDF / Print HTML** export.
-- **Reports, Analytics & Email Automation (`/analytics`, `/settings`):**
-  - Summary cards (Total Ticks, Completion %, Current & Best Streaks, Salawat & Astaghfirullah totals), Recharts bar chart, and item-by-item breakdown.
-  - **Email Reports:** Send Test Email, Send Monthly Report Now (HTML + CSV + PDF attachments), and Cron Auto-Send (`/api/cron/monthly-report`) via **Custom SMTP** or **Resend API**.
-  - **Persistent SMTP Password:** Saved encrypted in Neon PostgreSQL (`Saved in DB ✓`) so you never need to re-enter it.
-  - **Email OTP Security:** Email Report Configuration is protected by a **6-digit Email OTP** (with **Copy OTP** & **Verify & Unlock** email buttons) and **auto-locks after 45 seconds**.
-  - **Email History Log:** View sent/failed logs with **Delete** and **Clear All** controls.
+  - Added all 21 sub-items (`1.1`–`1.21`) in unaltered Malayalam with individual **"ഓതി"** buttons, `1/21`–`21/21` progress, **`✓`** completion rule, and a **Mark All 21 Recited** button.
+- **Daily Dikr, Salawat & Tasbih Tracker (`#2`–`#21`):**
+  - Added all 21 items with unaltered Malayalam and Arabic (`Amiri`, `dir="rtl"`) texts.
+  - Configured `#5` (നാരിയത്ത് സ്വലാത്ത്) and `#6` (താജ് സ്വലാത്ത്) with target `11`, and `#13`–`#17` in pure Arabic.
+  - Added interactive **Tasbih Counter Modal** with haptic feedback, `+1` / `+10` / `+100` / `+1000` buttons, and manual total entry for `#18 സ്വലാത്ത്`.
+- **Quran Khatam (`#19 ഖത്തം`) Tracker:**
+  - Added linked **114 Surahs** & **Ayah number** dropdowns, **Page Number** tracking, and **next-day continuity**.
+- **Monthly Register (`1–31` × `1–21`) & Analytics:**
+  - Built traditional logbook grid with sticky `Date` column, vertical Dikr name sub-headers, uniform column widths (`#18` wider), totals footer, and **CSV / PDF / Print HTML** exports.
+  - Added Analytics Dashboard with summary cards, streaks, Recharts bar chart, and item-by-item breakdown.
+- **Localization, Theme & Security:**
+  - Added **English**, **Malayalam**, and **Arabic** UI switcher, **Dark Mode** toggle, optional **PIN Lock**, and **PWA** support.
+  - Connected **Neon PostgreSQL** (`@neondatabase/serverless` + Drizzle ORM) and **GitHub Auto-Update** checker in Settings.
+  - Built initial `v1.0.0` Desktop (`.exe`), Android (`.apk`), and iOS (`.ipa`) setups.
 
 ---
 
-## 2. Cross-Platform Apps & Installers (Version 2)
+## Quick Setup (Local Development)
 
-- **Web / PWA:** Open https://ijazahth.vercel.app/ on any browser, or install directly via Chrome (**Install App**) / Safari (**Share → Add to Home Screen**).
-- **Windows Desktop Installer:** Download **`Ijazah-Setup-v2.exe`** from GitHub Releases (`v2.0.0`) or Settings to install into `C:\Program Files\Ijazah` with **Start Menu** and **Desktop** shortcuts.
-- **Android App:** Download **`Ijazah-Android-v2.apk`** from GitHub Releases (`v2.0.0`) or Settings.
-- **iPhone App:** Install via Safari PWA or sideload **`Ijazah-iOS-v2.ipa`** from GitHub Releases (`v2.0.0`).
-- **GitHub Auto-Update:** Check and pull updates directly from **Settings → Check for Updates**.
-
----
-
-## 3. Tech Stack
-
-- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons, Recharts
-- **Database:** Neon Serverless PostgreSQL (`@neondatabase/serverless`) + Drizzle ORM
-- **Desktop & Mobile:** Electron + electron-builder (Windows `.exe`), Capacitor (Android `.apk` / iOS `.ipa`), PWA
-- **Reports & Email:** jsPDF, jspdf-autotable, Nodemailer, Resend
-
----
-
-## 4. Local Development Setup
-
-1. Clone the repository and install dependencies:
+1. Install dependencies:
    ```powershell
    npm install
    ```
-2. Copy `.env.example` to `.env` and configure `DATABASE_URL` (Neon PostgreSQL):
+2. Configure `.env` (copy `.env.example` and set `DATABASE_URL`):
    ```powershell
    npm run db:push
    npm run db:seed
    ```
-3. Start the development server (auto-detects LAN IP for mobile testing):
+3. Run the development server:
    ```powershell
    npm run dev
    ```
-
----
-
-## 5. Version 2 (`v2.0.0`) Changelog
-
-- Updated live deployment URL to `https://ijazahth.vercel.app/`.
-- Added **Email OTP** protection for Email Report Configuration with **45-second auto-lock** countdown.
-- Upgraded branded **Ijazah** email templates with embedded PNG logo (`cid:ijazah-logo`), **Copy OTP** button (`/copy-otp`), and full-width responsive Monthly Register HTML table.
-- Added **Delete** and **Clear All** buttons for **Email History Log**.
-- Added **Clear** button and last-saved-wins (`Save Ayah` vs `Save Page`) logic on **#19 ഖത്തം**.
-- Added native **Windows Installer** (`Ijazah-Setup-v2.exe` for `C:\Program Files\Ijazah`), **Android APK** (`Ijazah-Android-v2.apk`), and **iOS IPA** (`Ijazah-iOS-v2.ipa`) build pipelines.
