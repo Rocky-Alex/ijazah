@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { jsPDF } from "jspdf";
@@ -17,7 +19,34 @@ const APP_BASE_URL =
   process.env.NEXT_PUBLIC_APP_URL || "https://ijazah-eight.vercel.app";
 const APP_LOGO_URL = `${APP_BASE_URL.replace(/\/$/, "")}/icons/logo.png`;
 
-function wrapBrandedEmail(title: string, subtitle: string, bodyHtml: string): string {
+function getInlineLogoAttachment(): {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+  cid: string;
+} | null {
+  try {
+    const logoPath = path.join(process.cwd(), "public", "icons", "logo.png");
+    if (fs.existsSync(logoPath)) {
+      return {
+        filename: "logo.png",
+        content: fs.readFileSync(logoPath),
+        contentType: "image/png",
+        cid: "ijazah-logo",
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+function wrapBrandedEmail(
+  title: string,
+  subtitle: string,
+  bodyHtml: string,
+  logoSrc = APP_LOGO_URL
+): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,7 +60,7 @@ function wrapBrandedEmail(title: string, subtitle: string, bodyHtml: string): st
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
           <tr>
             <td width="52" valign="middle">
-              <img src="${APP_LOGO_URL}" alt="Ijazah" width="44" height="44" style="display:block;border-radius:12px;border:2px solid rgba(212,175,55,0.65);background:#022c22;" />
+              <img src="${logoSrc}" alt="Ijazah" width="44" height="44" style="display:block;border-radius:12px;border:2px solid rgba(212,175,55,0.65);background:#022c22;" />
             </td>
             <td style="padding-left:14px;" valign="middle">
               <div style="font-size:19px;font-weight:700;color:#ffffff;letter-spacing:0.2px;margin:0;">${title}</div>
@@ -168,9 +197,17 @@ export async function sendMonthlyReportEmail(options: {
     process.env.EMAIL_FROM ||
     (settings?.smtpUser ? `Ijazah <${settings.smtpUser}>` : "Ijazah <onboarding@resend.dev>");
 
+  const inlineLogo = provider === "smtp" ? getInlineLogoAttachment() : null;
+  const logoSrc = inlineLogo ? "cid:ijazah-logo" : APP_LOGO_URL;
+
   let subject = "";
   let html = "";
-  let attachments: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+  let attachments: Array<{
+    filename: string;
+    content: Buffer;
+    contentType: string;
+    cid?: string;
+  }> = [];
 
   if (options.isTest) {
     subject = "Ijazah — Test Email Configuration";
@@ -190,13 +227,20 @@ export async function sendMonthlyReportEmail(options: {
       </table>
       <p style="margin:0;font-size:12px;color:#64748b;">
         You are ready to send and schedule your monthly Dikr &amp; Salawat reports.
-      </p>`
+      </p>`,
+      logoSrc
     );
   } else {
     const data = await getMonthlyRegisterData(options.yearMonth);
     const monthLabel = formatMonthLabel(options.yearMonth);
     subject = `Ijazah Monthly Dikr Report — ${monthLabel}`;
     html = buildMonthlyReportHtml(data);
+    if (inlineLogo) {
+      html = html.replace(
+        `${APP_BASE_URL.replace(/\/$/, "")}/icons/logo.png`,
+        "cid:ijazah-logo"
+      );
+    }
     const csv = buildMonthlyReportCsv(data);
     const pdfBuffer = buildMonthlyReportPdfBuffer(data);
 
@@ -212,6 +256,10 @@ export async function sendMonthlyReportEmail(options: {
         contentType: "application/pdf",
       },
     ];
+  }
+
+  if (inlineLogo) {
+    attachments.push(inlineLogo);
   }
 
   try {
@@ -264,6 +312,7 @@ export async function sendMonthlyReportEmail(options: {
           filename: a.filename,
           content: a.content,
           contentType: a.contentType,
+          ...(a.cid ? { cid: a.cid } : {}),
         })),
       });
     }
@@ -311,6 +360,9 @@ export async function sendEmailOtp(otp: string): Promise<{
       ? `Ijazah <${settings.smtpUser}>`
       : "Ijazah <onboarding@resend.dev>");
 
+  const inlineLogo = provider === "smtp" ? getInlineLogoAttachment() : null;
+  const logoSrc = inlineLogo ? "cid:ijazah-logo" : APP_LOGO_URL;
+
   const subject = "Ijazah — Security Verification Code";
   const html = wrapBrandedEmail(
     "Ijazah Security",
@@ -337,7 +389,8 @@ export async function sendEmailOtp(otp: string): Promise<{
     </table>
     <p style="margin:0;font-size:12px;color:#64748b;line-height:1.5;">
       This code expires in <strong>10 minutes</strong>. If you did not request this code, you can safely ignore this email.
-    </p>`
+    </p>`,
+    logoSrc
   );
 
   try {
@@ -376,6 +429,7 @@ export async function sendEmailOtp(otp: string): Promise<{
         to: toList.join(", "),
         subject,
         html,
+        ...(inlineLogo ? { attachments: [inlineLogo] } : {}),
       });
     }
     return { ok: true };
