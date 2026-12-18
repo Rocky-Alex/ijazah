@@ -372,8 +372,8 @@ export function buildMonthlyReportHtml(data: MonthlyRegisterData): string {
   const headerCells = cols
     .map(
       (n) =>
-        `<th style="border:1px solid #cbd5e1;padding:6px 4px;font-size:11px;background:#064e3b;color:#fff;width:${
-          n === 18 ? "88px" : "44px"
+        `<th style="border:1px solid #cbd5e1;padding:5px 2px;font-size:10px;background:#064e3b;color:#fff;width:${
+          n === 18 ? "68px" : "34px"
         };">${n}</th>`
     )
     .join("");
@@ -446,8 +446,8 @@ export function buildMonthlyReportHtml(data: MonthlyRegisterData): string {
   <title>Ijazah Monthly Report - ${monthLabel}</title>
 </head>
 <body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#14221d;background:#faf8f3;margin:0;padding:24px;">
-  <div style="max-width:1100px;margin:0 auto;background:#ffffff;border:1px solid #e5e0d4;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(6,78,59,0.08);">
-    <div style="background:#064e3b;background-image:linear-gradient(135deg,#064e3b 0%,#022c22 100%);padding:18px 24px;border-bottom:3px solid #d4af37;display:flex;align-items:center;gap:14px;">
+  <div style="max-width:1180px;margin:0 auto;background:#ffffff;border:1px solid #e5e0d4;border-radius:16px;box-shadow:0 8px 24px rgba(6,78,59,0.08);">
+    <div style="background:#064e3b;background-image:linear-gradient(135deg,#064e3b 0%,#022c22 100%);padding:18px 24px;border-bottom:3px solid #d4af37;border-radius:15px 15px 0 0;display:flex;align-items:center;gap:14px;">
       <img src="${appUrl}/icons/logo.png" alt="Ijazah" width="44" height="44" style="border-radius:10px;border:2px solid rgba(212,175,55,0.65);display:block;" />
       <div>
         <h1 style="margin:0;color:#ffffff;font-size:20px;">Ijazah — Monthly Dikr Register</h1>
@@ -477,10 +477,11 @@ export function buildMonthlyReportHtml(data: MonthlyRegisterData): string {
       </tr>
     </table>
 
-    <table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:24px;">
+    <div style="width:100%;overflow-x:auto;margin-bottom:24px;">
+    <table style="width:100%;min-width:780px;table-layout:fixed;border-collapse:collapse;">
       <thead>
         <tr>
-          <th rowspan="2" style="border:1px solid #cbd5e1;padding:6px 4px;font-size:11px;background:#064e3b;color:#fff;width:44px;">Date</th>
+          <th rowspan="2" style="border:1px solid #cbd5e1;padding:5px 2px;font-size:10px;background:#064e3b;color:#fff;width:36px;">Date</th>
           ${headerCells}
         </tr>
         <tr>
@@ -492,11 +493,12 @@ export function buildMonthlyReportHtml(data: MonthlyRegisterData): string {
       </tbody>
       <tfoot>
         <tr>
-          <td style="border:1px solid #cbd5e1;padding:6px 4px;font-weight:700;font-size:11px;background:#f1f5f9;color:#064e3b;text-align:center;">Total</td>
+          <td style="border:1px solid #cbd5e1;padding:5px 2px;font-weight:700;font-size:10px;background:#f1f5f9;color:#064e3b;text-align:center;">Total</td>
           ${footerCells}
         </tr>
       </tfoot>
     </table>
+    </div>
 
     <h3 style="color:#064e3b;font-size:15px;margin-bottom:8px;">Item-by-Item Summary (1–21)</h3>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">

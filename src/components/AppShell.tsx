@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 md:ps-64 pb-20 md:pb-8">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
           {children}
         </div>
       </main>
