@@ -84,6 +84,7 @@ export interface UiTranslations {
   ayahsWord: string;
   markAllFatiha: string;
   clearAllFatiha: string;
+  clear: string;
 }
 
 const en: UiTranslations = {
@@ -171,6 +172,7 @@ const en: UiTranslations = {
   ayahsWord: "Ayahs",
   markAllFatiha: "Mark All 21 Recited (ഓതി)",
   clearAllFatiha: "All 21 Recited ✓ (Unmark All)",
+  clear: "Clear",
 };
 
 const ml: UiTranslations = {
@@ -258,6 +260,7 @@ const ml: UiTranslations = {
   ayahsWord: "ആയത്തുകൾ",
   markAllFatiha: "21 എണ്ണവും ഒറ്റയടിക്ക് ഓതി",
   clearAllFatiha: "21 എണ്ണവും ഓതി ✓ (ഒഴിവാക്കുക)",
+  clear: "ക്ലിയർ",
 };
 
 const ar: UiTranslations = {
@@ -345,6 +348,7 @@ const ar: UiTranslations = {
   ayahsWord: "آيات",
   markAllFatiha: "تحديد الكل ٢١ (ഓതി)",
   clearAllFatiha: "تمت قراءة ٢١ ✓ (إلغاء الكل)",
+  clear: "مسح",
 };
 
 export const UI_TRANSLATIONS: Record<UiLanguage, UiTranslations> = {

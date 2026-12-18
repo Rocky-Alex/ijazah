@@ -589,7 +589,11 @@ export function DailyTracker() {
                       )}
                       {isKhatam && (
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          {log.currentCount > 0 ? (
+                          {log.khatamSurah && log.khatamAyah ? (
+                            <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 font-semibold tabular-nums">
+                              {t.surahLabel} {log.khatamSurah}:{log.khatamAyah}
+                            </span>
+                          ) : log.currentCount > 0 ? (
                             <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 font-semibold tabular-nums">
                               {t.pageNumber}: {log.currentCount}
                             </span>
@@ -744,9 +748,11 @@ export function DailyTracker() {
                                 : sNum
                                   ? 1
                                   : null;
+                            // Save Ayah only: clear page number so Register shows Ayah
+                            setKhatamPageInput("");
                             saveLog(
                               item,
-                              log.currentCount,
+                              0,
                               Boolean(log.isCompleted),
                               {
                                 khatamSurah: sNum,
@@ -770,7 +776,12 @@ export function DailyTracker() {
                               e.preventDefault();
                               const parsed = parseInt(khatamPageInput, 10);
                               if (!Number.isNaN(parsed) && parsed >= 0) {
-                                saveLog(item, parsed, Boolean(log.isCompleted));
+                                setKhatamSurah("");
+                                setKhatamAyah("");
+                                saveLog(item, parsed, Boolean(log.isCompleted), {
+                                  khatamSurah: null,
+                                  khatamAyah: null,
+                                });
                               }
                             }
                           }}
@@ -783,8 +794,13 @@ export function DailyTracker() {
                           onClick={() => {
                             const parsed = parseInt(khatamPageInput, 10);
                             if (!Number.isNaN(parsed) && parsed >= 0) {
-                              // Saving page number NEVER marks Khatam as complete
-                              saveLog(item, parsed, Boolean(log.isCompleted));
+                              // Save Page only: clear Surah/Ayah so Register shows Page
+                              setKhatamSurah("");
+                              setKhatamAyah("");
+                              saveLog(item, parsed, Boolean(log.isCompleted), {
+                                khatamSurah: null,
+                                khatamAyah: null,
+                              });
                             }
                           }}
                           className="w-full px-3 py-2 rounded-xl border border-emerald-700/40 bg-emerald-50/70 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-200 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition"
@@ -792,7 +808,7 @@ export function DailyTracker() {
                           {t.savePage}
                         </button>
 
-                        {/* Row 3: Khatam Complete Button (Full Width) */}
+                        {/* Row 3: Khatam Complete | Clear Button */}
                         <button
                           type="button"
                           onClick={() =>
@@ -802,7 +818,7 @@ export function DailyTracker() {
                               !log.isCompleted
                             )
                           }
-                          className={`col-span-2 w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition active:scale-[0.99] ${
+                          className={`w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition active:scale-[0.99] ${
                             log.isCompleted
                               ? "bg-emerald-700 text-white shadow-sm"
                               : "border border-[var(--card-border)] bg-slate-50 dark:bg-[#071410] text-slate-700 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
@@ -810,6 +826,22 @@ export function DailyTracker() {
                         >
                           <Check className="w-4 h-4" />
                           {log.isCompleted ? t.completed : t.khatamComplete}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setKhatamSurah("");
+                            setKhatamAyah("");
+                            setKhatamPageInput("");
+                            saveLog(item, 0, false, {
+                              khatamSurah: null,
+                              khatamAyah: null,
+                            });
+                          }}
+                          className="w-full px-3 py-2.5 rounded-xl border border-red-300/70 dark:border-red-800/60 bg-red-50/60 dark:bg-red-950/30 text-red-700 dark:text-red-300 text-xs font-semibold hover:bg-red-100 dark:hover:bg-red-900/40 transition"
+                        >
+                          {t.clear}
                         </button>
                       </div>
                     )}

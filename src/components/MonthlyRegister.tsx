@@ -584,11 +584,10 @@ export function MonthlyRegister() {
                         : sNum
                           ? 1
                           : null;
-                    const parsedPage = parseInt(khatamModal.pageInput, 10) || 0;
                     await saveCell(
                       khatamModal.date,
                       khatamModal.item,
-                      parsedPage,
+                      0,
                       khatamModal.isCompleted,
                       { khatamSurah: sNum, khatamAyah: aNum }
                     );
@@ -622,7 +621,8 @@ export function MonthlyRegister() {
                         khatamModal.date,
                         khatamModal.item,
                         parsed,
-                        khatamModal.isCompleted
+                        khatamModal.isCompleted,
+                        { khatamSurah: null, khatamAyah: null }
                       );
                       setKhatamModal(null);
                     }
@@ -632,7 +632,7 @@ export function MonthlyRegister() {
                   {t.savePage}
                 </button>
 
-                {/* Row 3: Khatam Complete */}
+                {/* Row 3: Khatam Complete | Clear */}
                 <button
                   type="button"
                   onClick={async () => {
@@ -645,13 +645,30 @@ export function MonthlyRegister() {
                     );
                     setKhatamModal(null);
                   }}
-                  className={`col-span-2 w-full py-2.5 rounded-xl text-xs font-bold transition ${
+                  className={`w-full py-2.5 rounded-xl text-xs font-bold transition ${
                     khatamModal.isCompleted
                       ? "bg-emerald-700 text-white"
                       : "border border-[var(--card-border)] bg-slate-50 dark:bg-[#071410] text-emerald-800 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
                   }`}
                 >
                   {khatamModal.isCompleted ? `${t.completed} ✓` : t.khatamComplete}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await saveCell(
+                      khatamModal.date,
+                      khatamModal.item,
+                      0,
+                      false,
+                      { khatamSurah: null, khatamAyah: null }
+                    );
+                    setKhatamModal(null);
+                  }}
+                  className="w-full py-2.5 rounded-xl border border-red-300/70 dark:border-red-800/60 bg-red-50/60 dark:bg-red-950/30 text-red-700 dark:text-red-300 text-xs font-semibold hover:bg-red-100 dark:hover:bg-red-900/40 transition"
+                >
+                  {t.clear}
                 </button>
               </div>
             </div>
