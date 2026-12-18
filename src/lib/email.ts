@@ -179,6 +179,11 @@ export async function sendMonthlyReportEmail(options: {
         throw new Error("SMTP host and user must be configured in Settings.");
       }
       const pass = decryptSecret(settings.smtpPassEncrypted);
+      if (!pass) {
+        throw new Error(
+          "SMTP Password is missing. Enter your Gmail App Password in Settings and click Save first."
+        );
+      }
       const transporter = nodemailer.createTransport({
         host: settings.smtpHost,
         port: settings.smtpPort ?? 587,
