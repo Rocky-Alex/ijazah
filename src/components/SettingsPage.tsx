@@ -183,6 +183,12 @@ export function SettingsPage() {
   useEffect(() => {
     loadSettings();
     checkForUpdates();
+    const params = new URLSearchParams(window.location.search);
+    const urlOtp = params.get("otp");
+    if (urlOtp && /^\d{6}$/.test(urlOtp)) {
+      setOtpInput(urlOtp);
+      setOtpSent(true);
+    }
   }, [loadSettings, checkForUpdates]);
 
   async function handleSaveSettings(e: React.FormEvent) {

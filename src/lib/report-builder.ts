@@ -435,20 +435,26 @@ export function buildMonthlyReportHtml(data: MonthlyRegisterData): string {
     )
     .join("");
 
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL || "https://ijazah-eight.vercel.app"
+  ).replace(/\/$/, "");
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>Ijazah Monthly Report - ${monthLabel}</title>
 </head>
-<body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#ffffff;margin:0;padding:24px;">
-  <div style="max-width:1100px;margin:0 auto;">
-    <div style="border-bottom:3px solid #064e3b;padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;">
+<body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#14221d;background:#faf8f3;margin:0;padding:24px;">
+  <div style="max-width:1100px;margin:0 auto;background:#ffffff;border:1px solid #e5e0d4;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(6,78,59,0.08);">
+    <div style="background:#064e3b;background-image:linear-gradient(135deg,#064e3b 0%,#022c22 100%);padding:18px 24px;border-bottom:3px solid #d4af37;display:flex;align-items:center;gap:14px;">
+      <img src="${appUrl}/icons/icon%20256xp.ico" alt="Ijazah" width="44" height="44" style="border-radius:10px;border:2px solid rgba(212,175,55,0.65);display:block;" />
       <div>
-        <h1 style="margin:0;color:#064e3b;font-size:22px;">Ijazah — Monthly Dikr Register</h1>
-        <p style="margin:4px 0 0;color:#475569;font-size:13px;">Period: <strong>${monthLabel}</strong></p>
+        <h1 style="margin:0;color:#ffffff;font-size:20px;">Ijazah — Monthly Dikr Register</h1>
+        <p style="margin:3px 0 0;color:#a7f3d0;font-size:13px;">Period: <strong style="color:#ffffff;">${monthLabel}</strong></p>
       </div>
     </div>
+    <div style="padding:20px 24px;">
 
     <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
       <tr>
@@ -505,6 +511,7 @@ export function buildMonthlyReportHtml(data: MonthlyRegisterData): string {
         ${legendRows}
       </tbody>
     </table>
+    </div>
   </div>
 </body>
 </html>`;

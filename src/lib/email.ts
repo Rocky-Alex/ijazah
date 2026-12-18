@@ -13,6 +13,54 @@ import {
   MonthlyRegisterData,
 } from "./report-builder";
 
+const APP_BASE_URL =
+  process.env.NEXT_PUBLIC_APP_URL || "https://ijazah-eight.vercel.app";
+const APP_LOGO_URL = `${APP_BASE_URL.replace(/\/$/, "")}/icons/icon%20256xp.ico`;
+
+function wrapBrandedEmail(title: string, subtitle: string, bodyHtml: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body style="margin:0;padding:24px 12px;background-color:#faf8f3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#14221d;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;margin:0 auto;background:#ffffff;border:1px solid #e5e0d4;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(6,78,59,0.08);">
+    <tr>
+      <td style="background:#064e3b;background-image:linear-gradient(135deg,#064e3b 0%,#022c22 100%);padding:22px 26px;border-bottom:3px solid #d4af37;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td width="52" valign="middle">
+              <img src="${APP_LOGO_URL}" alt="Ijazah" width="44" height="44" style="display:block;border-radius:12px;border:2px solid rgba(212,175,55,0.65);background:#022c22;" />
+            </td>
+            <td style="padding-left:14px;" valign="middle">
+              <div style="font-size:19px;font-weight:700;color:#ffffff;letter-spacing:0.2px;margin:0;">${title}</div>
+              <div style="font-size:12px;color:#a7f3d0;margin-top:3px;">${subtitle}</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:26px;">
+        ${bodyHtml}
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:16px 26px;background:#faf8f3;border-top:1px solid #e5e0d4;text-align:center;">
+        <div style="font-size:11px;color:#64748b;">
+          <strong style="color:#064e3b;">Ijazah</strong> &bull; Personal Dikr, Fatiha &amp; Salawat Logbook
+        </div>
+        <div style="margin-top:6px;">
+          <a href="${APP_BASE_URL}/settings" style="font-size:11px;color:#047857;text-decoration:none;font-weight:600;">Open Ijazah Settings &rarr;</a>
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 export function buildMonthlyReportPdfBuffer(data: MonthlyRegisterData): Buffer {
   const doc = new jsPDF({
     orientation: "landscape",
@@ -126,11 +174,24 @@ export async function sendMonthlyReportEmail(options: {
 
   if (options.isTest) {
     subject = "Ijazah — Test Email Configuration";
-    html = `<div style="font-family:system-ui,sans-serif;padding:24px;max-width:560px;margin:0 auto;border:1px solid #d1fae5;border-radius:12px;">
-      <h2 style="color:#064e3b;margin-top:0;">Ijazah Email Test Successful</h2>
-      <p style="color:#334155;">Your email delivery settings (<strong>${provider.toUpperCase()}</strong>) are working properly.</p>
-      <p style="color:#64748b;font-size:12px;">Sent at ${new Date().toISOString()}</p>
-    </div>`;
+    html = wrapBrandedEmail(
+      "Ijazah",
+      "Email Delivery Verification",
+      `<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#334155;">
+        Assalamu Alaikum, your email delivery configuration is verified and working properly.
+      </p>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;margin:16px 0;">
+        <tr>
+          <td style="padding:14px 16px;font-size:13px;color:#064e3b;">
+            <div><strong>Provider:</strong> ${provider.toUpperCase()}</div>
+            <div style="margin-top:4px;"><strong>Sent at:</strong> ${new Date().toUTCString()}</div>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:0;font-size:12px;color:#64748b;">
+        You are ready to send and schedule your monthly Dikr &amp; Salawat reports.
+      </p>`
+    );
   } else {
     const data = await getMonthlyRegisterData(options.yearMonth);
     const monthLabel = formatMonthLabel(options.yearMonth);
@@ -250,15 +311,34 @@ export async function sendEmailOtp(otp: string): Promise<{
       ? `Ijazah <${settings.smtpUser}>`
       : "Ijazah <onboarding@resend.dev>");
 
-  const subject = "Ijazah — Your Email Configuration OTP";
-  const html = `<div style="font-family:system-ui,sans-serif;padding:24px;max-width:480px;margin:0 auto;border:1px solid #d1fae5;border-radius:14px;background:#ffffff;">
-    <h2 style="color:#064e3b;margin-top:0;">Ijazah Security Verification</h2>
-    <p style="color:#334155;font-size:14px;">Use the following 6-digit OTP to view or edit your Email Report Configuration:</p>
-    <div style="margin:20px 0;padding:16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#064e3b;">
-      ${otp}
-    </div>
-    <p style="color:#64748b;font-size:12px;margin-bottom:0;">This code expires in 10 minutes.</p>
-  </div>`;
+  const subject = "Ijazah — Security Verification Code";
+  const html = wrapBrandedEmail(
+    "Ijazah Security",
+    "One-Time Verification Code",
+    `<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#334155;">
+      Use the 6-digit verification code below to unlock <strong>Email Report Configuration</strong> in Ijazah Settings.
+    </p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;">
+      <tr>
+        <td style="padding:20px 16px;text-align:center;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#047857;margin-bottom:8px;">
+            Tap or Click Code to Select &amp; Copy
+          </div>
+          <div style="display:inline-block;padding:10px 24px;background:#ffffff;border:1px solid #6ee7b7;border-radius:10px;font-family:'Courier New',Courier,monospace;font-size:32px;font-weight:800;letter-spacing:8px;color:#064e3b;user-select:all;-webkit-user-select:all;">
+            ${otp}
+          </div>
+          <div style="margin-top:14px;">
+            <a href="${APP_BASE_URL}/settings?otp=${otp}" style="display:inline-block;padding:10px 22px;background:#064e3b;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;border-radius:10px;border:1px solid #d4af37;">
+              Verify &amp; Unlock in Ijazah &rarr;
+            </a>
+          </div>
+        </td>
+      </tr>
+    </table>
+    <p style="margin:0;font-size:12px;color:#64748b;line-height:1.5;">
+      This code expires in <strong>10 minutes</strong>. If you did not request this code, you can safely ignore this email.
+    </p>`
+  );
 
   try {
     if (provider === "resend") {
