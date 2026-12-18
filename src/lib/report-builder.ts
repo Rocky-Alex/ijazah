@@ -436,7 +436,7 @@ export function buildMonthlyReportHtml(data: MonthlyRegisterData): string {
     .join("");
 
   const appUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || "https://ijazah-eight.vercel.app"
+    process.env.NEXT_PUBLIC_APP_URL || "https://ijazahth.vercel.app"
   ).replace(/\/$/, "");
 
   return `<!DOCTYPE html>

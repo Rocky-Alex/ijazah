@@ -2,7 +2,7 @@ const { app, BrowserWindow, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
-const LIVE_URL = process.env.IJAZAH_APP_URL || "https://ijazah-eight.vercel.app/";
+const LIVE_URL = process.env.IJAZAH_APP_URL || "https://ijazahth.vercel.app/";
 
 let mainWindow = null;
 

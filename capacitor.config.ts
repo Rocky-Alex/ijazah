@@ -4,7 +4,7 @@ const config = {
   webDir: "mobile-web",
   server: {
     // Point to your live deployed Ijazah URL (or local LAN IP during dev)
-    url: process.env.IJAZAH_APP_URL || "https://ijazah-eight.vercel.app/",
+    url: process.env.IJAZAH_APP_URL || "https://ijazahth.vercel.app/",
     cleartext: true,
   },
 };

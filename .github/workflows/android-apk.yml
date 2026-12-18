@@ -40,7 +40,7 @@ jobs:
               appName: "Ijazah",
               webDir: "mobile-web",
               server: {
-                url: "https://ijazah-eight.vercel.app/",
+                url: "https://ijazahth.vercel.app/",
                 cleartext: true
               }
             }, null, 2));

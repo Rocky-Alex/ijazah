@@ -16,7 +16,7 @@ import {
 } from "./report-builder";
 
 const APP_BASE_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "https://ijazah-eight.vercel.app";
+  process.env.NEXT_PUBLIC_APP_URL || "https://ijazahth.vercel.app";
 const APP_LOGO_URL = `${APP_BASE_URL.replace(/\/$/, "")}/icons/logo.png`;
 
 function getInlineLogoAttachment(): {
