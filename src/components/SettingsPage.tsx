@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Smartphone,
   Monitor,
+  Trash2,
 } from "lucide-react";
 import { useApp } from "./AppProvider";
 import type { UiLanguage } from "@/lib/i18n";
@@ -865,9 +866,26 @@ export function SettingsPage() {
 
       {/* Email History Log */}
       <section className="rounded-2xl border border-[var(--card-border)] bg-white dark:bg-[#0c211a] shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[var(--card-border)] flex items-center gap-2 font-bold text-sm text-emerald-950 dark:text-emerald-50">
-          <History className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-          <span>{t.emailHistory}</span>
+        <div className="px-5 py-3.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2 font-bold text-sm text-emerald-950 dark:text-emerald-50">
+          <div className="flex items-center gap-2">
+            <History className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+            <span>{t.emailHistory}</span>
+          </div>
+          {emailLogs.length > 0 && (
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch("/api/settings?clearLogs=all", {
+                  method: "DELETE",
+                });
+                setEmailLogs([]);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-300/70 dark:border-red-800/60 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Clear All
+            </button>
+          )}
         </div>
         {emailLogs.length === 0 ? (
           <div className="p-5 text-sm text-slate-500">{t.noLogsYet}</div>
@@ -880,6 +898,7 @@ export function SettingsPage() {
                   <th className="px-4 py-2 text-start">To</th>
                   <th className="px-4 py-2 text-center">Status</th>
                   <th className="px-4 py-2 text-end">Sent At</th>
+                  <th className="px-3 py-2 text-end"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--card-border)]">
@@ -907,6 +926,23 @@ export function SettingsPage() {
                     </td>
                     <td className="px-4 py-2.5 text-end text-slate-500">
                       {new Date(log.sentAt).toLocaleString()}
+                    </td>
+                    <td className="px-3 py-2.5 text-end">
+                      <button
+                        type="button"
+                        aria-label="Delete log"
+                        onClick={async () => {
+                          await fetch(`/api/settings?logId=${log.id}`, {
+                            method: "DELETE",
+                          });
+                          setEmailLogs((prev) =>
+                            prev.filter((item) => item.id !== log.id)
+                          );
+                        }}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </td>
                   </tr>
                 ))}

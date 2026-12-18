@@ -301,3 +301,40 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({ ok: true });
+  }
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const logId = searchParams.get("logId");
+    const clearLogs = searchParams.get("clearLogs");
+    const db = getDb();
+
+    if (clearLogs === "all") {
+      await db.delete(emailReportLogs);
+      return NextResponse.json({ ok: true });
+    }
+
+    if (logId) {
+      const idNum = Number(logId);
+      if (!Number.isNaN(idNum)) {
+        await db.delete(emailReportLogs).where(eq(emailReportLogs.id, idNum));
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    return NextResponse.json(
+      { error: "Missing logId or clearLogs=all" },
+      { status: 400 }
+    );
+  } catch (err) {
+    console.error("DELETE /api/settings error:", err);
+    return NextResponse.json(
+      { error: "Failed to delete email log." },
+      { status: 500 }
+    );
+  }
+}
