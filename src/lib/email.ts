@@ -15,7 +15,7 @@ import {
 
 const APP_BASE_URL =
   process.env.NEXT_PUBLIC_APP_URL || "https://ijazah-eight.vercel.app";
-const APP_LOGO_URL = `${APP_BASE_URL.replace(/\/$/, "")}/icons/icon%20256xp.ico`;
+const APP_LOGO_URL = `${APP_BASE_URL.replace(/\/$/, "")}/icons/logo.png`;
 
 function wrapBrandedEmail(title: string, subtitle: string, bodyHtml: string): string {
   return `<!DOCTYPE html>
